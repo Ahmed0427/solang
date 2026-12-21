@@ -60,7 +60,7 @@ pub(crate) fn statement(
                 }
             }
         }
-        Statement::VariableDecl(loc, pos, _, Some(init)) => {
+        Statement::VariableDecl(loc, pos, param, Some(init)) => {
             if should_remove_variable(*pos, func, opt, ns) {
                 let mut params = SideEffectsCheckParameters {
                     cfg,
@@ -73,6 +73,23 @@ pub(crate) fn statement(
                 };
                 //If we remove the assignment, we must keep expressions that have side effects
                 init.recurse(&mut params, process_side_effects_expressions);
+                return;
+            }
+
+            if ns.target == Target::Soroban
+                && crate::codegen::targets::soroban::storage_ref::bind_ref(
+                    *pos,
+                    &param.ty,
+                    init,
+                    cfg,
+                    contract_no,
+                    Some(func),
+                    ns,
+                    vartab,
+                    opt,
+                    target,
+                )
+            {
                 return;
             }
 
@@ -220,6 +237,9 @@ pub(crate) fn statement(
             let _ = expression(expr, cfg, contract_no, Some(func), ns, vartab, opt, target);
         }
         Statement::Delete(_, ty, expr) => {
+            let resolved =
+                crate::codegen::targets::soroban::storage_ref::resolve_chain(expr, vartab);
+            let expr = resolved.as_ref().unwrap_or(expr);
             if ns.target == Target::Soroban
                 && soroban_storage_delete(
                     expr,

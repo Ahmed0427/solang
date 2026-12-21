@@ -22,6 +22,10 @@ pub struct Vartable {
     pub vars: Vars,
     pub next_id: usize,
     pub dirty: Vec<DirtyTracker>,
+    /// PROTOTYPE (Soroban): storage-ref local -> its resolved storage chain.
+    pub storage_refs: std::collections::HashMap<usize, crate::sema::ast::Expression>,
+    /// PROTOTYPE (Soroban): storage-ref local -> temps holding its frozen indices.
+    pub storage_ref_slots: std::collections::HashMap<usize, Vec<usize>>,
 }
 
 pub struct DirtyTracker {
@@ -57,6 +61,8 @@ impl Vartable {
             vars,
             dirty: Vec::new(),
             next_id,
+            storage_refs: Default::default(),
+            storage_ref_slots: Default::default(),
         }
     }
 
@@ -111,6 +117,8 @@ impl Vartable {
             vars: IndexMap::new(),
             dirty: Vec::new(),
             next_id,
+            storage_refs: Default::default(),
+            storage_ref_slots: Default::default(),
         }
     }
 

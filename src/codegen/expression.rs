@@ -53,6 +53,28 @@ pub fn expression(
     let evaluated = eval_constants_in_expression(expr, &mut Diagnostics::default());
     let expr = evaluated.0.as_ref().unwrap_or(expr);
 
+    if ns.target == Target::Soroban && !vartab.storage_refs.is_empty() {
+        use crate::codegen::targets::soroban::storage_ref;
+        if let ast::Expression::Assign { left, right, .. } = expr {
+            if let ast::Expression::Variable { var_no, ty, loc } = &**left {
+                if vartab.storage_refs.contains_key(var_no)
+                    && storage_ref::bind_ref(
+                        *var_no, ty, right, cfg, contract_no, func, ns, vartab, opt, target,
+                    )
+                {
+                    return Expression::Variable {
+                        loc: *loc,
+                        ty: ty.clone(),
+                        var_no: *var_no,
+                    };
+                }
+            }
+        }
+        if let Some(resolved) = storage_ref::resolve_shallow(expr, vartab) {
+            return expression(&resolved, cfg, contract_no, func, ns, vartab, opt, target);
+        }
+    }
+
     match &expr {
         ast::Expression::StorageVariable {
             loc,

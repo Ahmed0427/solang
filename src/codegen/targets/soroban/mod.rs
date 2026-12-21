@@ -7,6 +7,7 @@ pub(crate) mod encoding;
 pub(crate) mod events;
 pub(crate) mod map;
 pub(crate) mod storage_path;
+pub(crate) mod storage_ref;
 
 use self::encoding::{
     soroban_decode, soroban_decode_arg, soroban_encode, soroban_encode_arg,

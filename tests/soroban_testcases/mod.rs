@@ -62,6 +62,7 @@ mod sha256;
 mod small_ints;
 mod storage;
 mod storage_array;
+mod storage_ref_locals;
 mod storage_array_batch;
 mod storage_composite_incdec;
 mod strings;
